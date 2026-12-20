@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="./site-content.js"></script>
 </head>
 <body>
 <x-dc>
@@ -104,7 +105,7 @@ body{margin:0;background:#0a0908;color:#F4F1EA;font-family:'Barlow',sans-serif;-
       </div>
       <p style="font-size:15px;line-height:1.6;color:#9A958C;max-width:620px;margin:0 0 26px;">Our live season calendar — meets, outreach, and build sessions. The banner at the top of every page highlights anything within the next two weeks.</p>
 
-      <div ref="{{ eventsRef }}" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:26px;"></div>
+      <div data-pb-events=""></div>
 
       <div style="border:1px solid rgba(255,255,255,.12);border-radius:6px;overflow:hidden;background:#0c0b09;">
         <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(6,5,4,.6);">
@@ -113,21 +114,13 @@ body{margin:0;background:#0a0908;color:#F4F1EA;font-family:'Barlow',sans-serif;-
         </div>
         <iframe src="https://docs.google.com/spreadsheets/d/1MlXQ0CcQ4rNJtQGyZKeelhrDZXokTlo6zC0bokP1c48/htmlembed?gid=1487886791&amp;widget=true&amp;headers=false&amp;chrome=false" title="Power Breakers Season Calendar" style="width:100%;height:560px;border:0;display:block;background:#fff;"></iframe>
       </div>
-      <div style="margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.06em;color:#5d584f;line-height:1.7;">// If the calendar shows a sign-in prompt, set the sheet's sharing to "Anyone with the link · Viewer". Edit the events list (and the top banner) in <span style="color:#9A958C;">Chrome.dc.html</span>.</div>
     </section>
   </main>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  constructor(props){ super(props); this.rootRef = React.createRef(); this.eventsRef = React.createRef();
-    this.events = [
-      { name: 'Summer Build Season Kickoff', date: '2026-06-28', location: 'Team Workshop' },
-      { name: 'OnShape CAD Workshop', date: '2026-07-06', location: 'Cornerstone Elem.' },
-      { name: 'Discovery Green STEM Day', date: '2026-07-18', location: 'Houston, TX' },
-      { name: 'Fall Fest Outreach Booth', date: '2026-10-10', location: 'Sugar Land' },
-      { name: 'DECODE League Meet #1', date: '2026-11-14', location: 'Houston, TX' },
-    ];
+  constructor(props){ super(props); this.rootRef = React.createRef();
   }
   componentDidMount(){
     const root = this.rootRef.current;
@@ -135,29 +128,13 @@ class Component extends DCLogic {
       const cio = new IntersectionObserver((entries)=>{ entries.forEach((e)=>{ if(e.isIntersecting){ this.animateCount(e.target); cio.unobserve(e.target);} }); }, { threshold:0.5 });
       root.querySelectorAll('[data-count-to]').forEach((el)=> cio.observe(el));
     }
-    this.renderEvents();
-  }
-  renderEvents(){
-    const el = this.eventsRef.current; if(!el) return;
-    const today = new Date('2026-06-25T00:00:00');
-    const fmt = (d)=> d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
-    const list = this.events.map(e=>{ const d=new Date(e.date+'T00:00:00'); return Object.assign({},e,{d,days:Math.round((d-today)/86400000)}); }).filter(e=>e.days>=0).sort((a,b)=>a.days-b.days);
-    el.innerHTML = list.map(e=>{
-      const soon = e.days<=14;
-      const tag = e.days===0?'TODAY':(e.days===1?'TOMORROW':'IN '+e.days+' DAYS');
-      return '<div style="border:1px solid '+(soon?'rgba(250,182,1,.4)':'rgba(255,255,255,.1)')+';border-radius:5px;background:'+(soon?'rgba(250,182,1,.06)':'#0c0b09')+';padding:16px 18px;">'
-        + '<div style="font-family:\'JetBrains Mono\',monospace;font-size:9.5px;letter-spacing:.12em;color:'+(soon?'#FAB601':'#8E887E')+';margin-bottom:8px;">'+(soon?tag:fmt(e.d).toUpperCase())+'</div>'
-        + '<div style="font-family:\'Saira Condensed\',sans-serif;font-weight:700;font-size:18px;text-transform:uppercase;color:#F4F1EA;line-height:1.05;">'+e.name+'</div>'
-        + '<div style="font-size:12.5px;color:#9A958C;margin-top:6px;">'+fmt(e.d)+' &middot; '+e.location+'</div>'
-        + '</div>';
-    }).join('');
   }
   animateCount(el){
     const to=parseFloat(el.getAttribute('data-count-to')); const suffix=el.getAttribute('data-count-suffix')||''; const dur=1500,start=performance.now();
     const step=(now)=>{ const p=Math.min(1,(now-start)/dur); const e=1-Math.pow(1-p,3); el.textContent=Math.round(to*e).toLocaleString()+suffix; if(p<1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
-  renderVals(){ return { rootRef:this.rootRef, eventsRef:this.eventsRef }; }
+  renderVals(){ return { rootRef:this.rootRef, }; }
 }
 </script>
 </body>
